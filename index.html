@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnFitBeams</title>
+
+  <!-- Orbitron font -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome (for icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: black;
+      color: white;
+      font-family: 'Orbitron', sans-serif;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+      text-shadow: 0 0 20px #00f7ff, 0 0 40px #00f7ff;
+    }
+
+    p {
+      font-size: 1.2rem;
+      color: #ccc;
+      margin-bottom: 30px;
+      font-weight: 400;
+    }
+
+    .category {
+      background: linear-gradient(135deg, #ff0080, #ff6600);
+      color: black;
+      padding: 15px 40px;
+      border-radius: 12px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 15px #ff0080;
+      transition: transform 0.3s, box-shadow 0.3s;
+      margin: 10px 0;
+    }
+
+    .category:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px #ff6600;
+    }
+
+    .content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s ease-out;
+    }
+
+    .content.open {
+      max-height: 600px; /* Enough space for buttons */
+    }
+
+    .btn {
+      border: none;
+      padding: 15px 30px;
+      margin: 15px;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: pulse 2s infinite;
+    }
+
+    .btn:hover {
+      transform: scale(1.1);
+    }
+
+    /* Default blue style (for Generators) */
+    .btn-default {
+      background: linear-gradient(135deg, #00f7ff, #00b3ff);
+      color: black;
+      box-shadow: 0 0 15px #00f7ff;
+    }
+    .btn-default:hover { box-shadow: 0 0 30px #00f7ff; }
+
+    /* YouTube Red */
+    .btn-yt {
+      background: linear-gradient(135deg, #ff0000, #cc0000);
+      color: white;
+      box-shadow: 0 0 15px #ff0000;
+    }
+    .btn-yt:hover { box-shadow: 0 0 30px #ff0000; }
+
+    /* Instagram Gradient */
+    .btn-ig {
+      background: linear-gradient(135deg, #fd1d1d, #833ab4, #fcb045);
+      color: white;
+      box-shadow: 0 0 15px #fd1d1d;
+    }
+    .btn-ig:hover { box-shadow: 0 0 30px #fcb045; }
+
+    /* Snapchat Yellow */
+    .btn-sc {
+      background: linear-gradient(135deg, #fffc00, #e6e600);
+      color: black;
+      box-shadow: 0 0 15px #fffc00;
+    }
+    .btn-sc:hover { box-shadow: 0 0 30px #fffc00; }
+
+    /* Discord Blurple */
+    .btn-discord {
+      background: linear-gradient(135deg, #5865F2, #404EED);
+      color: white;
+      box-shadow: 0 0 15px #5865F2;
+    }
+    .btn-discord:hover { box-shadow: 0 0 30px #5865F2; }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <h1>OnFitBeams</h1>
+  <p>#1 Beaming generators all legit from pure coding</p>
+
+  <!-- Generators Category -->
+  <div class="category" onclick="toggleCategory('genContent')">Generators ▼</div>
+  <div id="genContent" class="content">
+    <a class="btn btn-default" href="https://app.beamers.si/dashboard/overview" target="_blank">MAIN SITE</a>
+    <a class="btn btn-default" href="https://immortal.st/dashboard" target="_blank">SITE 2</a>
+  </div>
+
+  <!-- Socials Category -->
+  <div class="category" onclick="toggleCategory('socialContent')">Socials ▼</div>
+  <div id="socialContent" class="content">
+    <a class="btn btn-yt" href="https://www.youtube.com/@OnFitBeams" target="_blank"><i class="fab fa-youtube"></i> My YT</a>
+    <a class="btn btn-ig" href="https://www.instagram.com/el_ivan._._?igsh=MzRlODBiNWFlZA==" target="_blank"><i class="fab fa-instagram"></i> My IG</a>
+    <a class="btn btn-sc" href="https://www.snapchat.com/add/iv4ntoreal?share_id=zOItyoTeolo&locale=en-US" target="_blank"><i class="fab fa-snapchat"></i> My SC</a>
+    <a class="btn btn-discord" href="https://discord.gg/g5QEb423PY" target="_blank"><i class="fab fa-discord"></i> Join Discord</a>
+  </div>
+
+  <script>
+    // Stars background
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createStars() {
+      stars = [];
+      for (let i = 0; i < 120; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 2,
+          dx: (Math.random() - 0.5) * 0.3,
+          dy: (Math.random() - 0.5) * 0.3,
+        });
+      }
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "white";
+      stars.forEach((star) => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        star.x += star.dx;
+        star.y += star.dy;
+
+        if (star.x < 0 || star.x > canvas.width) star.dx *= -1;
+        if (star.y < 0 || star.y > canvas.height) star.dy *= -1;
+      });
+      requestAnimationFrame(drawStars);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      createStars();
+    });
+
+    resizeCanvas();
+    createStars();
+    drawStars();
+
+    // Toggle any category
+    function toggleCategory(id) {
+      const content = document.getElementById(id);
+      content.classList.toggle("open");
+    }
+  </script>
+</body>
+</html>
